@@ -73,7 +73,7 @@ def main() -> None:
     checksum_paths = [*paths, manifest_path]
     (DIST / "SHA256SUMS.txt").write_text(
         "".join(
-            f"{file_metadata(path)[0]}  {path.relative_to(DIST).as_posix()}\n"
+            f"{file_metadata(path)[0]}  {path.name}\n"
             for path in checksum_paths
         ),
         encoding="utf-8",

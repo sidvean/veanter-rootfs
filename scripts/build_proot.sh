@@ -27,9 +27,11 @@ if [[ ! -x "$CC" ]]; then
     exit 1
 fi
 
+PROOT_TAG="v5.1.107.105"
 PROOT_COMMIT="313522956f1b189a231ae26e06b345c323eb8f44"
 TALLOC_VERSION="2.6.0"
 TALLOC_SHA256="26e4cfaaf37ef924b453079fcc08ef5deb612caf6579b11fe29ebedd6f60d93d"
+DOLLAR_ESCAPE='\$'
 BUILD_DIR="${TMPDIR:-/tmp}/veanter-proot-build"
 SOURCE_DIR="$BUILD_DIR/proot"
 TALLOC_DIR="$BUILD_DIR/talloc-$TALLOC_VERSION"
@@ -40,8 +42,18 @@ rm -rf "$SOURCE_DIR" "$TALLOC_DIR"
 
 git init -q "$SOURCE_DIR"
 git -C "$SOURCE_DIR" remote add origin https://github.com/termux/proot.git
-git -C "$SOURCE_DIR" fetch --quiet --depth 1 origin "$PROOT_COMMIT"
+git -C "$SOURCE_DIR" fetch --quiet --depth 1 origin "refs/tags/$PROOT_TAG"
 git -C "$SOURCE_DIR" checkout --quiet --detach FETCH_HEAD
+if [[ "$(git -C "$SOURCE_DIR" rev-parse HEAD)" != "$PROOT_COMMIT" ]]; then
+    echo "PRoot tag $PROOT_TAG no longer matches the pinned commit." >&2
+    exit 1
+fi
+sed -i "/^LOADER_LDFLAGS${DOLLAR_ESCAPE}1 +=/s/$/ -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 -Wl,-z,relro -Wl,-z,now/" \
+    "$SOURCE_DIR/src/GNUmakefile"
+if ! grep -Fq -- '-Wl,-z,max-page-size=16384' "$SOURCE_DIR/src/GNUmakefile"; then
+    echo "Could not add 16 KB alignment flags to the PRoot loader build." >&2
+    exit 1
+fi
 
 TALLOC_ARCHIVE="$BUILD_DIR/talloc-$TALLOC_VERSION.tar.gz"
 curl --fail --location --silent --show-error \
@@ -79,7 +91,7 @@ Checking for HAVE_INCOHERENT_MMAP: OK
 Checking getconf large file support flags work: OK
 EOF
 
-export CC AR="$TOOLCHAIN/llvm-ar" RANLIB="$TOOLCHAIN/llvm-ranlib"
+export CC="$CC" AR="$TOOLCHAIN/llvm-ar" RANLIB="$TOOLCHAIN/llvm-ranlib"
 export CFLAGS="--target=aarch64-linux-android24 -fPIC -O2"
 export LDFLAGS="--target=aarch64-linux-android24"
 (

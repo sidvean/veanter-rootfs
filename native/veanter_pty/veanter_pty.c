@@ -13,7 +13,6 @@
 #include <sys/wait.h>
 #include <termios.h>
 #include <unistd.h>
-#include <utmp.h>
 
 extern char **environ;
 
@@ -316,6 +315,10 @@ Java_com_sidvean_codevean_veanter_nativebridge_VeanterPtyBridge_terminateGracefu
         if (!wait_for_process((pid_t)proot_pid, 1000)) {
             (void)kill((pid_t)proot_pid, SIGKILL);
         }
+    }
+    if (guest_child_pid > 0 &&
+        process_is_alive(-(pid_t)guest_child_pid)) {
+        (void)kill(-(pid_t)guest_child_pid, SIGKILL);
     }
 }
 

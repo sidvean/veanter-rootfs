@@ -43,7 +43,9 @@ jobs:
 
       - name: Configure Android tool paths
         run: |
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          ndk_version=28.2.13676358
+          printf 'ANDROID_NDK_HOME=%s/ndk/%s\n' "$ANDROID_HOME" \
+            "$ndk_version" >> "$GITHUB_ENV"
           echo "ANDROID_BUILD_TOOLS_VERSION=35.0.0" >> "$GITHUB_ENV"
 
       - name: Build native PTY library
