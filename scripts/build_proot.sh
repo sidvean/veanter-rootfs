@@ -48,6 +48,14 @@ if [[ "$(git -C "$SOURCE_DIR" rev-parse HEAD)" != "$PROOT_COMMIT" ]]; then
     echo "PRoot tag $PROOT_TAG no longer matches the pinned commit." >&2
     exit 1
 fi
+ASHMEM_MEMFD_SOURCE="$SOURCE_DIR/src/extension/ashmem_memfd/ashmem_memfd.c"
+if ! grep -Fqx '#include <string.h>' "$ASHMEM_MEMFD_SOURCE"; then
+    sed -i '/^#include <stdlib.h>$/a #include <string.h>' "$ASHMEM_MEMFD_SOURCE"
+fi
+if ! grep -Fqx '#include <string.h>' "$ASHMEM_MEMFD_SOURCE"; then
+    echo "Could not add the string header to the PRoot ashmem extension." >&2
+    exit 1
+fi
 sed -i "/^LOADER_LDFLAGS${DOLLAR_ESCAPE}1 +=/s/$/ -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 -Wl,-z,relro -Wl,-z,now/" \
     "$SOURCE_DIR/src/GNUmakefile"
 if ! grep -Fq -- '-Wl,-z,max-page-size=16384' "$SOURCE_DIR/src/GNUmakefile"; then
