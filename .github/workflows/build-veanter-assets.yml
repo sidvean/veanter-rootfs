@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NDK_VERSION: "28.0.13004108"
-      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || github.ref_name }}
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref_type == 'tag' && github.ref_name) || format('ci-{0}', github.sha) }}
 
     steps:
       - name: Checkout repository
