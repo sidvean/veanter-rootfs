@@ -26,7 +26,7 @@ jobs:
       - name: Set up Android SDK and NDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
+          packages: >-
             build-tools;35.0.0
             ndk;28.2.13676358
 
