@@ -9,6 +9,8 @@ on:
         default: v0.1.0
         type: string
   push:
+    branches:
+      - main
     tags:
       - "v*"
   pull_request:
@@ -71,6 +73,8 @@ jobs:
             release_tag="$INPUT_RELEASE_TAG"
           elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             release_tag="pr-$PULL_REQUEST_NUMBER"
+          elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            release_tag="v0.1.${GITHUB_RUN_NUMBER}"
           else
             release_tag="$REF_NAME"
           fi

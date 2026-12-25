@@ -41,6 +41,9 @@ def main() -> None:
     rootfs_sha, rootfs_size = file_metadata(rootfs)
     manifest = {
         "version": tag,
+        "url": f"{base_url}/{ROOTFS_NAME}",
+        "sha256": rootfs_sha,
+        "sizeBytes": rootfs_size,
         "built_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "arch": ARCH,
         "min_free_bytes": 367001600,
