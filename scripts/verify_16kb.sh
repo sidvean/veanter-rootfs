@@ -65,4 +65,5 @@ cp "${LIBRARIES[@]/#/$LIB_DIR/}" "$VERIFY_DIR/lib/arm64-v8a/"
     cd "$VERIFY_DIR"
     zip -0 -q -r veanter-libs.zip lib/arm64-v8a
 )
-"$ZIPALIGN" -v -c -P 16 4 "$VERIFY_DIR/veanter-libs.zip"
+"$ZIPALIGN" -f -P 16 4 "$VERIFY_DIR/veanter-libs.zip" "$VERIFY_DIR/veanter-libs-aligned.zip"
+"$ZIPALIGN" -v -c -P 16 4 "$VERIFY_DIR/veanter-libs-aligned.zip"
