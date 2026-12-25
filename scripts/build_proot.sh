@@ -120,6 +120,7 @@ LINK_FLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 -Wl,-z,relr
     make -j"$(getconf _NPROCESSORS_ONLN)" \
         CC="$CC" \
         STRIP="$TOOLCHAIN/llvm-strip" \
+        OBJDUMP="$TOOLCHAIN/llvm-objdump" \
         OBJCOPY="$TOOLCHAIN/llvm-objcopy" \
         CPPFLAGS="-D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -I. -I$SOURCE_DIR/src -I$PREFIX/include" \
         CFLAGS="--target=aarch64-linux-android24 -fPIE -O2 -Wall -Wextra" \
