@@ -113,6 +113,24 @@ export LDFLAGS="--target=aarch64-linux-android24"
     install -m 644 bin/default/libtalloc.a "$PREFIX/lib/libtalloc.a"
 )
 
+# The standalone talloc archive references Samba libreplace's explicit wipe
+# helper, but its archive is not part of libtalloc.a. Compile the small upstream
+# compatibility implementation into the PRoot link instead of dropping it.
+cat > "$BUILD_DIR/rep_memset_explicit.c" <<'EOF'
+#include <stddef.h>
+#include <string.h>
+
+void *rep_memset_explicit(void *block, int c, size_t size)
+{
+    void *ptr = memset(block, c, size);
+    __asm__ volatile("" : : "g"(block) : "memory");
+    return ptr;
+}
+EOF
+"$CC" --target=aarch64-linux-android24 -fPIC -O2 \
+    -c "$BUILD_DIR/rep_memset_explicit.c" \
+    -o "$BUILD_DIR/rep_memset_explicit.o"
+
 LINK_FLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 -Wl,-z,relro -Wl,-z,now"
 (
     cd "$SOURCE_DIR/src"
@@ -124,7 +142,7 @@ LINK_FLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 -Wl,-z,relr
         OBJCOPY="$TOOLCHAIN/llvm-objcopy" \
         CPPFLAGS="-D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -I. -I$SOURCE_DIR/src -I$PREFIX/include" \
         CFLAGS="--target=aarch64-linux-android24 -fPIE -O2 -Wall -Wextra" \
-        LDFLAGS="-pie -L$PREFIX/lib -Wl,-Bstatic -ltalloc -Wl,-Bdynamic $LINK_FLAGS" \
+        LDFLAGS="-pie $BUILD_DIR/rep_memset_explicit.o -L$PREFIX/lib -Wl,-Bstatic -ltalloc -Wl,-Bdynamic $LINK_FLAGS" \
         HAS_LOADER_32BIT= \
         proot loader/loader
 )
